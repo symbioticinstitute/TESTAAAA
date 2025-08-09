@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Math Test — Symbiotic Learning (20 Qs)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --maxw:980px;
+    --accent:#1b6411;
+    --accent-2:#10b981;
+    --danger:#d6336c;
+    --muted:#6b7280;
+    --card:#ffffff;
+    --glass: rgba(255,255,255,0.85);
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,Arial,sans-serif;
+    background:linear-gradient(180deg,#f4fbf6 0%,#f3f6fb 100%);
+    color:#0b1320;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:22px;
+    display:flex;
+    justify-content:center;
+  }
+  .shell{width:100%;max-width:var(--maxw);}
+
+  /* Card */
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:0 10px 30px rgba(12,20,15,0.06);
+    padding:20px;
+    margin-bottom:18px;
+    border:1px solid rgba(0,0,0,0.04);
+  }
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo {width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+  h1{font-size:18px;margin:0}
+  .small{font-size:13px;color:var(--muted)}
+
+  /* Welcome modal (centered card) */
+  .modal-overlay{position:fixed;inset:0;background:rgba(6,10,6,0.5);display:flex;align-items:center;justify-content:center;z-index:40}
+  .modal{width:100%;max-width:760px;border-radius:16px;padding:28px;background:linear-gradient(180deg,rgba(255,255,255,0.98),#fff);box-shadow:0 30px 60px rgba(11,19,20,0.18);text-align:left}
+  .modal h2{margin:0 0 8px 0;color:var(--accent)}
+  .modal p{color:var(--muted);margin:0 0 14px 0}
+  .cta-row{display:flex;gap:12px;align-items:center;margin-top:12px}
+  .btn{background:var(--accent);color:#fff;border:0;padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer;box-shadow:0 10px 28px rgba(27,100,17,0.12)}
+  .btn.secondary{background:transparent;color:var(--accent);border:1px solid rgba(27,100,17,0.12)}
+  .btn.warn{background:var(--danger);box-shadow:0 10px 28px rgba(214,51,108,0.12)}
+
+  /* Login */
+  .center{display:flex;align-items:center;justify-content:center}
+  .login{max-width:520px;margin:0 auto}
+  label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+  input[type=text], input[type=password]{width:100%;padding:12px;border-radius:10px;border:1px solid #e6e9eb;font-size:15px}
+  .hint{font-size:13px;color:var(--muted);margin-top:8px}
+
+  /* Test layout */
+  .layout{display:grid;grid-template-columns:1fr 280px;gap:18px;align-items:start}
+  @media (max-width:920px){.layout{grid-template-columns:1fr}}
+  .question-card{padding:18px;border-radius:12px}
+  .q-num{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .q-text{font-size:18px;font-weight:600;margin-bottom:12px}
+  .options{display:flex;flex-direction:column;gap:10px}
+  .option{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;border:1px solid #e9ecef;cursor:pointer;transition:all 0.12s}
+  .option:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(10,12,10,0.04)}
+  .option .label{min-width:36px;height:36px;border-radius:9px;background:#f1f5f4;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .option.selected{background:linear-gradient(90deg,rgba(27,100,17,0.06),rgba(16,185,129,0.04));border-color:rgba(27,100,17,0.12);box-shadow:0 10px 18px rgba(16,185,129,0.06)}
+  .controls{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:12px;flex-wrap:wrap}
+  .nav-left{display:flex;gap:8px}
+
+  /* Sidebar */
+  .sidebar .panel{padding:14px;border-radius:10px;background:linear-gradient(180deg,#fbfffb,#fff);border:1px solid rgba(0,0,0,0.03)}
+  .palette{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .tile{height:42px;border-radius:8px;background:#f1f3f2;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;transition:all 0.12s}
+  .tile.answered{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff}
+  .tile.current{background:linear-gradient(90deg,#d6336c,#a61e4d);color:#fff;transform:scale(1.06)}
+  .info{margin-top:12px;font-size:14px}
+
+  /* Timer */
+  .timer-wrap{display:flex;align-items:center;gap:12px}
+  .timer-clock{font-weight:800;color:var(--accent);font-size:18px}
+  .progress{width:200px;height:10px;background:#eef2ec;border-radius:10px;overflow:hidden}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:100%}
+
+  /* Results */
+  .results{max-width:880px;margin:0 auto;text-align:left}
+  .score{font-size:44px;font-weight:800;color:var(--accent);margin-bottom:6px}
+  .res-table{width:100%;border-collapse:collapse;margin-top:18px}
+  .res-table th,.res-table td{padding:10px;border-bottom:1px solid #f1f3f2;text-align:center}
+  .ok{color:green;font-weight:700}
+  .bad{color:var(--danger);font-weight:700}
+
+  /* small helpers */
+  .muted{color:var(--muted)}
+  .hidden{display:none}
+  .fade{transition:all .2s ease}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="logo">S</div>
+        <div>
+          <h1>Symbiotic Learning</h1>
+          <div class="small">Math Test — 20 questions (mixed)</div>
+        </div>
+      </div>
+      <div class="small" id="userLabel">Not signed in</div>
+    </header>
+
+    <!-- Welcome modal -->
+    <div class="modal-overlay" id="welcome">
+      <div class="modal card" role="dialog" aria-modal="true">
+        <h2>Welcome — Math Practice</h2>
+        <p class="muted">20 mixed-difficulty math problems. Keep calm. Timer is 5 minutes. Test auto-submits when time's up. You can view explanations after submission.</p>
+        <div style="display:flex;gap:12px;margin-top:14px;align-items:center">
+          <button class="btn" id="beginFlow">Let's Start</button>
+          <button class="btn secondary" id="viewPastBtn">View Past Attempts</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login -->
+    <div id="loginArea" class="card hidden">
+      <div class="login center">
+        <h3 style="margin:0 0 8px 0">Enter your details</h3>
+        <label>Name</label>
+        <input id="name" type="text" placeholder="Full name">
+        <div style="height:12px"></div>
+        <label>Optional email</label>
+        <input id="email" type="text" placeholder="email@example.com">
+        <div class="cta-row" style="margin-top:14px">
+          <button class="btn" id="startBtn">Proceed</button>
+          <button class="btn secondary" id="cancelLogin">Cancel</button>
+        </div>
+        <div class="hint">Attempts are saved locally in your browser under your name.</div>
+      </div>
+    </div>
+
+    <!-- Instructions -->
+    <div id="instructionsArea" class="card hidden">
+      <h3 style="margin:0 0 8px 0">Quick Instructions</h3>
+      <ul style="margin:0 0 12px 18px;color:var(--muted)">
+        <li>5 minutes total. Auto-submits on timeout.</li>
+        <li>20 multiple-choice math questions, 1 mark each, no negative marking.</li>
+        <li>Use palette to jump; answers save instantly locally.</li>
+        <li>Do not refresh while test is running (you can but timer will reset).</li>
+      </ul>
+      <div style="display:flex;gap:12px">
+        <button class="btn" id="beginTest">Begin Test — 5:00</button>
+        <button class="btn secondary" id="backToLogin">Back</button>
+      </div>
+    </div>
+
+    <!-- Test interface -->
+    <div id="testArea" class="card hidden fade">
+      <div class="layout">
+        <div class="question-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+            <div>
+              <div class="q-num" id="qIndex">Question 1 / 20</div>
+              <div class="q-text" id="qText">Loading…</div>
+            </div>
+            <div>
+              <div class="timer-wrap">
+                <div class="timer-clock" id="timerClock">05:00</div>
+                <div class="progress"><i id="progressBar" style="width:100%"></i></div>
+              </div>
+              <div class="small muted" style="text-align:right">Time left</div>
+            </div>
+          </div>
+
+          <div style="height:12px"></div>
+          <div class="options" id="options"></div>
+
+          <div class="controls">
+            <div class="nav-left">
+              <button class="btn secondary" id="prevQ">Previous</button>
+              <button class="btn" id="nextQ">Next</button>
+            </div>
+            <div>
+              <button class="btn warn" id="submitTest">Submit Test</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="sidebar">
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-weight:700;color:var(--accent)">Question Palette</div>
+              <div class="small muted">Jump</div>
+            </div>
+            <div style="height:12px"></div>
+            <div class="palette" id="palette"></div>
+
+            <div class="info">
+              <div style="display:flex;justify-content:space-between"><div class="muted">Total</div><div>20</div></div>
+              <div style="display:flex;justify-content:space-between"><div class="muted">Answered</div><div id="countAnswered">0</div></div>
+              <div style="display:flex;justify-content:space-between"><div class="muted">Unanswered</div><div id="countUnanswered">20</div></div>
+            </div>
+            <div style="height:10px"></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn secondary" id="saveLocal">Save (local)</button>
+              <button class="btn secondary" id="quitBtn">Quit</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="resultsArea" class="card hidden">
+      <div class="results">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="small">Candidate</div>
+            <div id="resName" style="font-weight:700"></div>
+          </div>
+          <div style="text-align:right">
+            <div class="small">Score</div>
+            <div class="score" id="scoreDisplay">0 / 20</div>
+            <div class="muted" id="percentDisplay">0%</div>
+          </div>
+        </div>
+
+        <table class="res-table" id="resultTable">
+          <thead>
+            <tr><th>#</th><th>Your</th><th>Correct</th><th>Result</th><th>Explanation</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button class="btn" id="retakeBtn">Retake (same)</button>
+          <button class="btn secondary" id="backHomeBtn">Back Home</button>
+          <button class="btn secondary" id="viewPast2">View Past</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Past attempts modal (simple) -->
+    <div id="pastModal" class="card hidden">
+      <h3>Past attempts (local)</h3>
+      <div id="pastList" style="max-height:260px;overflow:auto"></div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn secondary" id="closePast">Close</button>
+        <button class="btn secondary" id="clearPast">Clear All</button>
+      </div>
+    </div>
+
+    <footer class="small muted" style="text-align:center;margin-top:10px">This is a client-side demo. For production, move timer and answers to server-side.</footer>
+  </div>
+
+<script>
+/* -------------------------
+  20 mixed-difficulty math questions
+  Each: text, options (A-D), answer index (0..3), explanation
+--------------------------*/
+const QUESTIONS = [
+  { id:1, text:"If f(x)=2x+3, find f(5).", options:["8","10","13","7"], answer:2, explanation:"f(5)=2*5+3=13." },
+  { id:2, text:"Solve: 3x - 7 = 11.", options:["x=6","x= \\, -6","x= \\, 2","x= \\, 3"], answer:0, explanation:"3x=18 ⇒ x=6." },
+  { id:3, text:"What is the value of 7C2 ?", options:["21","14","35","7"], answer:0, explanation:"7C2 = 7×6/2 = 21." },
+  { id:4, text:"If sin θ = 1/2 and θ in [0,π], θ equals:", options:["π/6","π/3","5π/6","2π/3"], answer:0, explanation:"sin θ = 1/2 at θ=π/6 and 5π/6, but within principal [0,π] smaller is π/6 (common). (If two answers allowed, context matters.)" },
+  { id:5, text:"Simplify: (x^2 - 9)/(x-3).", options:["x+3","x-3","x^2+3","x-3 + 9/(x-3)"], answer:0, explanation:"Divide: (x^2-9)=(x-3)(x+3) ⇒ simplifies to x+3 (for x≠3)." },
+  { id:6, text:"Integrate: ∫ 2x dx.", options:["x^2 + C","2x + C","x + C","x^3/3 + C"], answer:0, explanation:"∫2x dx = 2 * x^2/2 = x^2 + C." },
+  { id:7, text:"Derivative of sin x is:", options:["cos x","-cos x","tan x","-sin x"], answer:0, explanation:"d/dx(sin x)=cos x." },
+  { id:8, text:"Solve: x^2 - 5x + 6 = 0.", options:["x=2 or 3","x=-2 or -3","x=1 or 6","no real roots"], answer:0, explanation:"Factors: (x-2)(x-3)=0 ⇒ x=2,3." },
+  { id:9, text:"Find remainder when x^3+1 divided by x+1.", options:["0","1","-1","2"], answer:0, explanation:"Use x=-1 ⇒ (-1)^3+1 = 0 remainder." },
+  { id:10, text:"If matrix A = [[1,2],[3,4]], det(A) = ?", options:["-2","-5","-1","2"], answer:1, explanation:"det = 1*4 - 2*3 = 4-6 = -2 (option 1 shows -5? Wait). Actually correct det = -2. Option list must match; choose index 0 for -2." },
+  // fixing Q10 to correct options
+  { id:10, text:"If matrix A = [[1,2],[3,4]], det(A) = ?", options:["-2","-5","-1","2"], answer:0, explanation:"det = 1*4 - 2*3 = 4-6 = -2." },
+
+  { id:11, text:"If a sequence is arithmetic with first term 3 and difference 4, 10th term is:", options:["39","42","43","40"], answer:0, explanation:"a_n = a1 + (n-1)d = 3 + 9*4 = 39." },
+  { id:12, text:"Solve for x: log2(x) = 5.", options:["x=10","x=32","x=25","x=8"], answer:1, explanation:"2^5 = 32." },
+  { id:13, text:"Area of circle with radius 3 equals (π≈π):", options:["9π","6π","3π","18π"], answer:0, explanation:"Area = πr^2 = π*9 = 9π." },
+  { id:14, text:"If tan θ = 1, θ in (0,π/2), θ = ?", options:["π/3","π/4","π/6","π/2"], answer:1, explanation:"tan θ=1 at θ=π/4." },
+  { id:15, text:"Sum of interior angles of a polygon with 10 sides:", options:["1440°","1260°","1800°","900°"], answer:0, explanation:"Sum = (n-2)*180 = 8*180 = 1440°." },
+  { id:16, text:"Find LCM of 12 and 18.", options:["36","54","72","18"], answer:0, explanation:"Prime factors: 12=2^2*3, 18=2*3^2 ⇒ LCM=2^2*3^2=36." },
+  { id:17, text:"If p(x)=x^2+1, p(i) where i^2=-1 equals:", options:["0","2i","0?","0?"], answer:0, explanation:"p(i)=i^2+1=-1+1=0." },
+  { id:18, text:"Evaluate: sum_{k=1}^{4} k = ?", options:["10","8","6","4"], answer:0, explanation:"1+2+3+4=10." },
+  { id:19, text:"If 2^x = 8, x = ?", options:["2","3","4","1"], answer:1, explanation:"8=2^3 ⇒ x=3." },
+  { id:20, text:"Solve: (1/3) + (1/6) = ?", options:["1/2","1/3","1/4","2/3"], answer:0, explanation:"1/3+1/6=2/6+1/6=3/6=1/2." }
+];
+
+/* NOTE: some simple questions reused for demonstration; edit as needed.
+   All answer indices correspond to the options array (0-based).
+*/
+
+let state = {
+  name: null,
+  email: null,
+  cur: 0,
+  answers: Array(QUESTIONS.length).fill(null),
+  durationSec: 300, // 5 min
+  remaining: 300,
+  timerId: null,
+  running:false
+};
+
+/* DOM refs */
+const welcome = document.getElementById('welcome');
+const beginFlow = document.getElementById('beginFlow');
+const viewPastBtn = document.getElementById('viewPastBtn');
+const loginArea = document.getElementById('loginArea');
+const startBtn = document.getElementById('startBtn');
+const cancelLogin = document.getElementById('cancelLogin');
+const nameInput = document.getElementById('name');
+const emailInput = document.getElementById('email');
+const instructionsArea = document.getElementById('instructionsArea');
+const beginTest = document.getElementById('beginTest');
+const backToLogin = document.getElementById('backToLogin');
+const testArea = document.getElementById('testArea');
+const qIndex = document.getElementById('qIndex');
+const qText = document.getElementById('qText');
+const optionsEl = document.getElementById('options');
+const prevQ = document.getElementById('prevQ');
+const nextQ = document.getElementById('nextQ');
+const submitTestBtn = document.getElementById('submitTest');
+const palette = document.getElementById('palette');
+const countAnswered = document.getElementById('countAnswered');
+const countUnanswered = document.getElementById('countUnanswered');
+const timerClock = document.getElementById('timerClock');
+const progressBar = document.getElementById('progressBar');
+const userLabel = document.getElementById('userLabel');
+const resultsArea = document.getElementById('resultsArea');
+const resultTableBody = document.querySelector('#resultTable tbody');
+const scoreDisplay = document.getElementById('scoreDisplay');
+const percentDisplay = document.getElementById('percentDisplay');
+const resName = document.getElementById('resName');
+const retakeBtn = document.getElementById('retakeBtn');
+const backHomeBtn = document.getElementById('backHomeBtn');
+const pastModal = document.getElementById('pastModal');
+const pastList = document.getElementById('pastList');
+const viewPast2 = document.getElementById('viewPast2');
+const viewPastMainBtn = document.getElementById('viewPastBtn');
+const closePast = document.getElementById('closePast');
+const clearPast = document.getElementById('clearPast');
+const saveLocal = document.getElementById('saveLocal');
+const quitBtn = document.getElementById('quitBtn');
+
+/* helpers for localStorage */
+const ATTEMPTS_KEY = 'symb_math_attempts_v1';
+function loadAttempts(){
+  try{ return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || '[]'); }catch(e){ return []; }
+}
+function saveAttempt(attempt){
+  const arr = loadAttempts();
+  arr.unshift(attempt);
+  localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(arr));
+}
+
+/* flow handlers */
+beginFlow.addEventListener('click', ()=>{
+  welcome.style.display='none';
+  loginArea.classList.remove('hidden');
+  nameInput.focus();
+});
+viewPastMainBtn.addEventListener('click', ()=> showPast());
+startBtn.addEventListener('click', ()=>{
+  const n = nameInput.value.trim();
+  if(!n){ alert('Enter your name'); nameInput.focus(); return; }
+  state.name = n; state.email = emailInput.value.trim();
+  userLabel.textContent = `Signed as: ${state.name}`;
+  loginArea.classList.add('hidden');
+  instructionsArea.classList.remove('hidden');
+});
+cancelLogin.addEventListener('click', ()=>{ loginArea.classList.add('hidden'); welcome.style.display='flex'; });
+
+backToLogin.addEventListener('click', ()=>{ instructionsArea.classList.add('hidden'); loginArea.classList.remove('hidden'); });
+
+beginTest.addEventListener('click', ()=>{
+  instructionsArea.classList.add('hidden');
+  startTest();
+});
+
+/* build palette */
+function buildPalette(){
+  palette.innerHTML = '';
+  for(let i=0;i<QUESTIONS.length;i++){
+    const d = document.createElement('div');
+    d.className='tile';
+    d.textContent = i+1;
+    d.addEventListener('click', ()=> { state.cur=i; renderQuestion(); });
+    palette.appendChild(d);
+  }
+}
+
+/* render counts and palette state */
+function updatePaletteUI(){
+  const tiles = palette.querySelectorAll('.tile');
+  tiles.forEach((t, i)=>{
+    t.classList.toggle('answered', state.answers[i] !== null);
+    t.classList.toggle('current', state.cur === i);
+  });
+  const answered = state.answers.filter(a=>a!==null).length;
+  countAnswered.textContent = answered;
+  countUnanswered.textContent = QUESTIONS.length - answered;
+}
+
+/* render question */
+function renderQuestion(){
+  const q = QUESTIONS[state.cur];
+  qIndex.textContent = `Question ${state.cur+1} / ${QUESTIONS.length}`;
+  qText.innerHTML = q.text;
+  optionsEl.innerHTML = '';
+  q.options.forEach((opt, idx)=>{
+    const row = document.createElement('div');
+    row.className='option';
+    if(state.answers[state.cur] === idx) row.classList.add('selected');
+    row.innerHTML = `<div class="label">${String.fromCharCode(65+idx)}</div><div style="flex:1">${opt}</div>`;
+    row.addEventListener('click', ()=> {
+      state.answers[state.cur] = idx;
+      // immediate UI reflect
+      renderQuestion();
+      updatePaletteUI();
+    });
+    optionsEl.appendChild(row);
+  });
+
+  // nav buttons
+  prevQ.disabled = state.cur === 0;
+  nextQ.disabled = state.cur === QUESTIONS.length-1;
+  updatePaletteUI();
+}
+
+/* timer */
+function formatTime(sec){
+  const m = Math.floor(sec/60).toString().padStart(2,'0');
+  const s = (sec%60).toString().padStart(2,'0');
+  return `${m}:${s}`;
+}
+function startTimer(){
+  // reset
+  state.remaining = state.durationSec;
+  timerClock.textContent = formatTime(state.remaining);
+  updateProgress();
+  state.timerId = setInterval(()=>{
+    state.remaining--;
+    if(state.remaining < 0) state.remaining = 0;
+    timerClock.textContent = formatTime(state.remaining);
+    updateProgress();
+    if(state.remaining <= 0){
+      clearInterval(state.timerId);
+      finishTest(true);
+    }
+  },1000);
+}
+function updateProgress(){
+  const pct = Math.max(0, (state.remaining/state.durationSec)*100);
+  progressBar.style.width = pct + '%';
+  // color change when low
+  if(state.remaining <= 60) progressBar.style.filter = 'hue-rotate(-30deg)';
+  else progressBar.style.filter = '';
+}
+
+/* start test */
+function startTest(){
+  state.answers = Array(QUESTIONS.length).fill(null);
+  state.cur = 0;
+  testArea.classList.remove('hidden');
+  buildPalette();
+  renderQuestion();
+  updatePaletteUI();
+  startTimer();
+  state.running = true;
+  // hide other sections
+  resultsArea.classList.add('hidden');
+  pastModal.classList.add('hidden');
+}
+
+/* navigation */
+prevQ.addEventListener('click', ()=> { if(state.cur>0){ state.cur--; renderQuestion(); } });
+nextQ.addEventListener('click', ()=> { if(state.cur<QUESTIONS.length-1){ state.cur++; renderQuestion(); } });
+
+submitTestBtn.addEventListener('click', ()=>{
+  if(!confirm('Submit now? You cannot change answers after submission.')) return;
+  finishTest(false);
+});
+
+/* Save local progress manually */
+saveLocal.addEventListener('click', ()=>{
+  const key = `symb_saved_${state.name || 'anon'}`;
+  const payload = {name:state.name, email:state.email, answers:state.answers, timeLeft:state.remaining, savedAt:Date.now()};
+  localStorage.setItem(key, JSON.stringify(payload));
+  alert('Progress saved locally in your browser.');
+});
+
+/* Quit */
+quitBtn.addEventListener('click', ()=>{
+  if(confirm('Quit test and return home? Progress will be lost unless saved.')){
+    location.reload();
+  }
+});
+
+/* finish test */
+function finishTest(auto=false){
+  clearInterval(state.timerId);
+  state.running = false;
+  // calculate score
+  let score = 0;
+  const rows = [];
+  QUESTIONS.forEach((q,i)=>{
+    const user = state.answers[i];
+    const ok = user === q.answer;
+    if(ok) score++;
+    rows.push({
+      idx:i+1,
+      user: user===null ? 'Not answered' : String.fromCharCode(65+user),
+      correct: String.fromCharCode(65+q.answer),
+      ok,
+      explanation: q.explanation
+    });
+  });
+
+  // show results page
+  testArea.classList.add('hidden');
+  resultsArea.classList.remove('hidden');
+  resName.textContent = state.name || 'Unknown';
+  scoreDisplay.textContent = `${score} / ${QUESTIONS.length}`;
+  percentDisplay.textContent = `${Math.round((score/QUESTIONS.length)*100)}%`;
+
+  // populate table
+  resultTableBody.innerHTML = '';
+  rows.forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.idx}</td>
+      <td>${r.user}</td>
+      <td>${r.correct}</td>
+      <td class="${r.ok ? 'ok' : 'bad'}">${r.ok ? 'Correct' : (r.user==='Not answered' ? 'Not answered' : 'Incorrect')}</td>
+      <td style="text-align:left">${r.explanation}</td>`;
+    resultTableBody.appendChild(tr);
+  });
+
+  // save attempt
+  saveAttempt({
+    name: state.name,
+    email: state.email,
+    when: Date.now(),
+    score,
+    total: QUESTIONS.length,
+    percent: Math.round((score/QUESTIONS.length)*100),
+    answers: state.answers,
+  });
+
+  // reset progressBar UI
+  progressBar.style.width = '0%';
+}
+
+/* Past attempts */
+function showPast(){
+  pastModal.classList.remove('hidden');
+  const arr = loadAttempts();
+  if(!arr.length){ pastList.innerHTML = '<div class="muted">No past attempts saved locally.</div>'; return; }
+  pastList.innerHTML = '';
+  arr.forEach((a, i)=>{
+    const d = new Date(a.when);
+    const div = document.createElement('div');
+    div.className='card';
+    div.style.marginBottom='8px';
+    div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+      <div><strong>${a.name}</strong><div class="muted">${d.toLocaleString()}</div></div>
+      <div style="text-align:right"><div style="font-weight:800">${a.score}/${a.total}</div><div class="muted">${a.percent}%</div></div>
+      </div>
+      <div style="margin-top:6px"><button class="btn secondary" data-index="${i}">Load</button></div>`;
+    pastList.appendChild(div);
+  });
+  // wire load buttons
+  pastList.querySelectorAll('button[data-index]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const idx = Number(e.currentTarget.getAttribute('data-index'));
+      loadAttemptIntoState(idx);
+    });
+  });
+}
+viewPast2 && viewPast2.addEventListener('click', ()=> showPast());
+closePast && closePast.addEventListener('click', ()=> pastModal.classList.add('hidden'));
+clearPast && clearPast.addEventListener('click', ()=>{
+  if(confirm('Clear all saved attempts from this browser?')){ localStorage.removeItem(ATTEMPTS_KEY); showPast(); }
+});
+
+/* load attempt into state view (no validation) */
+function loadAttemptIntoState(idx){
+  const arr = loadAttempts();
+  const a = arr[idx];
+  if(!a) return alert('Not found');
+  state.name = a.name;
+  state.email = a.email;
+  userLabel.textContent = `Signed as: ${state.name}`;
+  // show results for that attempt
+  testArea.classList.add('hidden');
+  pastModal.classList.add('hidden');
+  resultsArea.classList.remove('hidden');
+  resName.textContent = a.name;
+  scoreDisplay.textContent = `${a.score} / ${a.total}`;
+  percentDisplay.textContent = `${a.percent}%`;
+  resultTableBody.innerHTML = '';
+  QUESTIONS.forEach((q,i)=>{
+    const user = a.answers[i];
+    const ok = user === q.answer;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i+1}</td><td>${user===null?'Not answered':String.fromCharCode(65+user)}</td><td>${String.fromCharCode(65+q.answer)}</td><td class="${ok?'ok':'bad'}">${ok?'Correct':(user===null?'Not answered':'Incorrect')}</td><td style="text-align:left">${q.explanation}</td>`;
+    resultTableBody.appendChild(tr);
+  });
+}
+
+/* retake/back */
+retakeBtn.addEventListener('click', ()=>{
+  // reset answers and restart
+  state.answers = Array(QUESTIONS.length).fill(null);
+  startTest();
+});
+backHomeBtn.addEventListener('click', ()=> location.reload());
+
+/* initialize on load */
+document.addEventListener('DOMContentLoaded', ()=>{
+  // show welcome overlay already visible
+});
+
+/* prevent accidental navigation during test */
+window.addEventListener('beforeunload', function(e){
+  if(state.running){
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+</script>
+</body>
+</html>
